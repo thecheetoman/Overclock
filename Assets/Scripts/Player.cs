@@ -1,0 +1,67 @@
+using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    public float moveForce = 20f;
+    public float rotationSpeed = 720f;
+
+    private Vector2 movement;
+    private Rigidbody rb;
+    private Quaternion targetRotation = Quaternion.identity;
+    private Camera mainCam;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        mainCam = Camera.main;
+        targetRotation = transform.rotation;
+
+        // show cursor
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void FixedUpdate()
+    {
+        // movmenta based on vworld transform
+        Vector3 worldDirection = new Vector3(movement.x, 0f, movement.y);
+        rb.AddForce(worldDirection * moveForce, ForceMode.Force);
+
+        // rotate to cursor found rotation + offset
+        rb.angularVelocity = Vector3.zero;
+        Quaternion nextRotation = Quaternion.RotateTowards(
+            rb.rotation,
+            targetRotation, 
+            rotationSpeed * Time.fixedDeltaTime
+            ); 
+        rb.MoveRotation(nextRotation.normalized);
+    }
+
+    void Update()
+    {
+        movement = Vector2.zero;
+        if (Input.GetKey(KeyCode.D)) movement.y += 1f;
+        if (Input.GetKey(KeyCode.A)) movement.y += -1f;
+        if (Input.GetKey(KeyCode.S)) movement.x += 1f;
+        if (Input.GetKey(KeyCode.W)) movement.x += -1f;
+        movement = movement.normalized;
+
+        // ray castinggggg from the cam to the mouse pos on the plane
+        Ray ray = mainCam.ScreenPointToRay(Input.mousePosition);
+        Plane groundPlane = new Plane(Vector3.up, transform.position);
+
+        if (groundPlane.Raycast(ray, out float enter))
+        {
+            Vector3 hitPoint = ray.GetPoint(enter);
+            Vector3 lookDirection = hitPoint - transform.position;
+            lookDirection.y = 0f;
+
+            // simple deadzone
+            if (lookDirection.sqrMagnitude > 0.04f)
+            {
+                targetRotation = Quaternion.LookRotation(lookDirection) * Quaternion.Euler(0f, 90f, 0f);
+
+            }
+        }
+    }
+}
