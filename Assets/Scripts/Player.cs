@@ -9,6 +9,12 @@ public class Player : MonoBehaviour
     private Rigidbody rb;
     private Quaternion targetRotation = Quaternion.identity;
     private Camera mainCam;
+    
+    public GameObject bulletPrefab;
+    public Transform firePoint;
+    public float fireInterval = 0.25f;
+
+    private float nextFireTime = 0f;
 
     void Start()
     {
@@ -62,6 +68,11 @@ public class Player : MonoBehaviour
                 targetRotation = Quaternion.LookRotation(lookDirection) * Quaternion.Euler(0f, 90f, 0f);
 
             }
+        }
+        if ((Input.GetMouseButton(0) || Input.GetKey(KeyCode.LeftShift)) && Time.time >= nextFireTime)
+        {
+            nextFireTime = Time.time + fireInterval;
+            Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
         }
     }
 }
