@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -15,6 +17,13 @@ public class Player : MonoBehaviour
     public float fireInterval = 0.25f;
 
     private float nextFireTime = 0f;
+    
+    public List<Mesh> damageMeshes = new List<Mesh>();
+    private int health = 4;
+    public MeshFilter cpuTopMesh;
+
+    public float damageCooldown = 0.25f;
+    private float nextDamageTime = 0f;
 
     void Start()
     {
@@ -74,5 +83,26 @@ public class Player : MonoBehaviour
             nextFireTime = Time.time + fireInterval;
             Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
         }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        // make sure that the player cannoit get jumped and insta killed
+        if (!collision.gameObject.CompareTag("Enemy")) return;
+        if (Time.time < nextDamageTime) return;
+
+        nextDamageTime = Time.time + damageCooldown;
+        health = Mathf.Max(0, health - 1);
+
+        if (health > 0 && health - 1 < damageMeshes.Count)
+        {
+            cpuTopMesh.mesh = damageMeshes[health - 1];
+        }
+    }
+
+
+    public int getHealth()
+    {
+        return health;
     }
 }

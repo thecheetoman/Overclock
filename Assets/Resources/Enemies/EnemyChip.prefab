@@ -306,3 +306,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   initialHealth: 10
+  deathDelay: 2
+  targetMaterialName: EBloom
+  fadeRenderers:
+  - {fileID: 5431420980483995028}
