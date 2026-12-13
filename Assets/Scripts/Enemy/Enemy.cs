@@ -92,4 +92,9 @@ public class Enemy : MonoBehaviour
             yield return null;
         }
     }
+
+    public bool isEnemyDead()
+    {
+        return isDead;
+    }
 }

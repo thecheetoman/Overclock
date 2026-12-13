@@ -22,6 +22,10 @@ public class Player : MonoBehaviour
     private int health = 4;
     public MeshFilter cpuTopMesh;
 
+    
+    // so you can actually die
+    public GameManager currentGameManager;
+
     public float damageCooldown = 0.25f;
     private float nextDamageTime = 0f;
 
@@ -60,7 +64,8 @@ public class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.S)) movement.x += 1f;
         if (Input.GetKey(KeyCode.W)) movement.x += -1f;
         movement = movement.normalized;
-
+        // cease movement if dead
+        if (health <= 0) return;
         // ray castinggggg from the cam to the mouse pos on the plane
         Ray ray = mainCam.ScreenPointToRay(Input.mousePosition);
         Plane groundPlane = new Plane(Vector3.up, transform.position);
@@ -90,6 +95,7 @@ public class Player : MonoBehaviour
         // make sure that the player cannoit get jumped and insta killed
         if (!collision.gameObject.CompareTag("Enemy")) return;
         if (Time.time < nextDamageTime) return;
+        if (collision.gameObject.TryGetComponent(out Enemy script) && script.isEnemyDead()) return;
 
         nextDamageTime = Time.time + damageCooldown;
         health = Mathf.Max(0, health - 1);
@@ -97,6 +103,11 @@ public class Player : MonoBehaviour
         if (health > 0 && health - 1 < damageMeshes.Count)
         {
             cpuTopMesh.mesh = damageMeshes[health - 1];
+        }
+
+        if (health <= 0)
+        {
+            currentGameManager.onPlayerDeath();
         }
     }
 

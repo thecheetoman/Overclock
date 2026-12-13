@@ -23,4 +23,10 @@ public class Fan : MonoBehaviour
     {
         fanMesh.transform.Rotate(rotationAxis, fanRpm * Time.deltaTime * -1);
     }
+
+    public void setFanRGB(int newRed, int newGreen, int newBlue, int newERed, int newEGreen, int newEBlue,
+        float newIntensity, float newTransitionSpeed)
+    {
+        fanRGB.setRGB(newRed, newGreen, newBlue, newERed, newEGreen, newEBlue, newIntensity, newTransitionSpeed);
+    }
 }

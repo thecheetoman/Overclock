@@ -75,7 +75,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dashForce: 50
-  dashInterval: 1
+  dashInterval: 1.5
   rotationSpeed: 720
   brakeDrag: 0
 --- !u!114 &4135445486519752410
