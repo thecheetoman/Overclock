@@ -64,6 +64,8 @@ public class GameManager : MonoBehaviour
 
     public UnityEvent onSurvivalStart;
     public UnityEvent onSurvivalComplete;
+    // credits
+    public GameObject credits;
 
     public float currentPercent { get; private set; }
     public bool inSurvivalPhase { get; private set; }
@@ -76,6 +78,7 @@ public class GameManager : MonoBehaviour
     private bool finished;
     private bool isDying;
     private readonly List<GameObject> liveEnemies = new List<GameObject>();
+    private bool canReturnToMenu;
 
     void Start()
     {
@@ -116,12 +119,21 @@ public class GameManager : MonoBehaviour
             {
                 finished = true;
                 onSurvivalComplete.Invoke();
+                StartCoroutine(winSequence());
                 return;
             }
         }
 
         handleSpawning();
         fanColor();
+        if (canReturnToMenu && Input.anyKeyDown)
+        {
+            canReturnToMenu = false;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("Menu");
+            return;
+        }
+
     }
 
     public void onPlayerDeath()
@@ -163,6 +175,16 @@ public class GameManager : MonoBehaviour
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
     }
+    
+    IEnumerator winSequence()
+    {
+        Time.timeScale = 0f;
+        yield return StartCoroutine(fadeScreen(0f, 1f, 0f, false));
+        credits.SetActive(true);
+        canReturnToMenu = true;
+    }
+
+
 
 
     void updateCorruptionText()
